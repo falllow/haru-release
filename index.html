@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0f1116" media="(prefers-color-scheme: dark)" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="referrer" content="no-referrer" />
+<title>구매내역 장부</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+
+  :root {
+    --bg: #f4f5f7;
+    --surface: #ffffff;
+    --surface-2: #f7f8fa;
+    --text: #16181d;
+    --text-2: #5b6270;
+    --text-3: #8a919f;
+    --line: #e6e8ec;
+    --line-strong: #d3d7de;
+    --accent: #2f6bff;
+    --accent-ink: #1d4ed8;
+    --accent-weak: #e9efff;
+    --ok: #0d8a64;
+    --ok-weak: #e2f5ee;
+    --wait: #9a5c07;
+    --wait-weak: #fdf0dc;
+    --danger: #c0322f;
+    --danger-weak: #fdeaea;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 4px 14px -8px rgba(16, 24, 40, .18);
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0f1116;
+    --surface: #171a21;
+    --surface-2: #1d212a;
+    --text: #e9ebf0;
+    --text-2: #a3acbd;
+    --text-3: #79839a;
+    --line: #262b36;
+    --line-strong: #333a48;
+    --accent: #5b8cff;
+    --accent-ink: #a8c0ff;
+    --accent-weak: #1b2742;
+    --ok: #3fce9a;
+    --ok-weak: #12312a;
+    --wait: #e5a13c;
+    --wait-weak: #33260f;
+    --danger: #ff7a72;
+    --danger-weak: #3a1a19;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .45);
+  }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  [hidden] { display: none !important; }
+
+  /* ---------- app bar ---------- */
+  .appbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    padding-top: env(safe-area-inset-top);
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar-inner {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+  .logo {
+    flex: none;
+    width: 34px; height: 34px;
+    border-radius: 10px;
+    background: var(--accent-weak);
+    color: var(--accent-ink);
+    font-weight: 700;
+    font-size: 15px;
+    display: grid;
+    place-items: center;
+    letter-spacing: -.02em;
+  }
+  .brand h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+  .brand p {
+    margin: 1px 0 0;
+    font-size: 11.5px;
+    color: var(--text-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bar-actions { display: flex; gap: 4px; flex: none; }
+  .icon-btn {
+    width: 40px; height: 40px;
+    display: grid; place-items: center;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    background: transparent;
+    color: var(--text-2);
+  }
+  .icon-btn:active { background: var(--surface-2); }
+  .icon-btn svg { width: 20px; height: 20px; display: block; }
+  .icon-btn.busy svg { animation: spin .9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---------- page ---------- */
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 14px 14px calc(40px + env(safe-area-inset-bottom));
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 18px 16px;
+  }
+
+  h2.section-title {
+    margin: 0 0 6px;
+    font-size: 17px;
+    letter-spacing: -.01em;
+  }
+  .lede { margin: 0 0 16px; font-size: 13.5px; color: var(--text-2); }
+  .fine { margin: 14px 0 0; font-size: 12px; color: var(--text-3); }
+
+  .field { margin-bottom: 13px; }
+  .field label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .field input {
+    width: 100%;
+    height: 46px;
+    padding: 0 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 11px;
+    background: var(--surface);
+    font-size: 16px;
+    color: var(--text);
+    outline: none;
+    -webkit-appearance: none;
+  }
+  .field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-weak); }
+  .field input::placeholder { color: var(--text-3); }
+  .field .hint { margin: 5px 0 0; font-size: 11.5px; color: var(--text-3); }
+  .field .err { margin: 6px 0 0; font-size: 12px; color: var(--danger); font-weight: 600; }
+  .field.bad input { border-color: var(--danger); }
+  .input-row { display: flex; gap: 8px; }
+  .input-row input { flex: 1; min-width: 0; }
+
+  .btn {
+    height: 44px;
+    padding: 0 15px;
+    border: 1px solid var(--line-strong);
+    border-radius: 11px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:disabled { opacity: .6; }
+  .btn.ghost { background: transparent; border-color: transparent; color: var(--accent-ink); font-weight: 600; }
+  .btn.danger { color: var(--danger); border-color: var(--line-strong); }
+  .btn.block { width: 100%; }
+  .btn.small { height: 38px; padding: 0 12px; font-size: 13px; border-radius: 10px; }
+  .btn.linkish { height: auto; padding: 6px; border: 0; background: none; color: var(--accent-ink); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+
+  .steps { margin: 4px 0 0; padding-left: 20px; font-size: 13px; color: var(--text-2); }
+  .steps li { margin: 7px 0; }
+  .steps b { color: var(--text); font-weight: 600; }
+  .steps a { color: var(--accent-ink); font-weight: 600; }
+
+  /* ---------- lock ---------- */
+  .lock { text-align: center; padding-top: 26px; }
+  .lock-icon {
+    width: 56px; height: 56px;
+    margin: 0 auto 14px;
+    border-radius: 18px;
+    background: var(--accent-weak);
+    color: var(--accent-ink);
+    display: grid;
+    place-items: center;
+  }
+  .lock-icon svg { width: 27px; height: 27px; }
+  .lock h2 { margin: 0 0 5px; font-size: 18px; }
+  .lock .lede { margin-bottom: 18px; }
+  .lock .field { text-align: left; }
+  .lock .field input { text-align: center; letter-spacing: .18em; font-size: 17px; }
+  .lock .btn.block + .btn.block { margin-top: 8px; }
+  .shake { animation: shake .32s ease; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+
+  /* ---------- summary ---------- */
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin-bottom: 12px;
+  }
+  .sum-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 11px 12px 12px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+  .sum-card .label { font-size: 11.5px; color: var(--text-3); font-weight: 600; letter-spacing: .01em; }
+  .sum-card .value {
+    margin-top: 3px;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sum-card .sub { margin-top: 2px; font-size: 11.5px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+  .sum-card.warn .value { color: var(--wait); }
+  .sum-card.review .value { color: var(--accent-ink); }
+
+  /* ---------- filters ---------- */
+  .filters { margin-bottom: 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 9px; }
+  .chip {
+    height: 34px;
+    padding: 0 11px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text-2);
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .chip .n { font-size: 11px; font-weight: 600; color: var(--text-3); }
+  .chip[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .chip[aria-pressed="true"] .n { color: rgba(255, 255, 255, .8); }
+
+  .filter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  select {
+    width: 100%;
+    height: 42px;
+    padding: 0 32px 0 11px;
+    border: 1px solid var(--line-strong);
+    border-radius: 11px;
+    background-color: var(--surface);
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a919f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    font-size: 14px;
+    color: var(--text);
+    -webkit-appearance: none;
+    appearance: none;
+    text-overflow: ellipsis;
+  }
+  .search-row { position: relative; }
+  .search-row input {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px 0 36px;
+    border: 1px solid var(--line-strong);
+    border-radius: 11px;
+    background: var(--surface);
+    font-size: 16px;
+    outline: none;
+    -webkit-appearance: none;
+  }
+  .search-row input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-weak); }
+  .search-row svg {
+    position: absolute;
+    left: 11px; top: 50%;
+    transform: translateY(-50%);
+    width: 17px; height: 17px;
+    color: var(--text-3);
+    pointer-events: none;
+  }
+  .scope-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 9px;
+  }
+  .scope { font-size: 12.5px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+
+  /* ---------- order cards ---------- */
+  .list { display: grid; gap: 9px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 12px 13px 13px;
+  }
+  .card-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .date { font-size: 12px; font-weight: 600; color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    height: 21px;
+    padding: 0 8px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .fee {
+    display: inline-flex;
+    align-items: center;
+    height: 21px;
+    padding: 0 8px;
+    border-radius: 6px;
+    background: var(--accent-weak);
+    color: var(--accent-ink);
+    font-size: 11.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .saving { margin-left: auto; font-size: 11px; color: var(--text-3); }
+  .item {
+    margin: 7px 0 0;
+    font-size: 14.5px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  .vendor { margin-top: 2px; font-size: 13px; color: var(--text-2); }
+  .amount {
+    margin-top: 6px;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .amount span { font-size: 13px; font-weight: 600; color: var(--text-2); margin-left: 1px; }
+  .meta {
+    margin-top: 3px;
+    font-size: 11.5px;
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .memo {
+    margin-top: 6px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    font-size: 12px;
+    color: var(--text-2);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+
+  .toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 10px; }
+  .toggle {
+    height: 42px;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text-2);
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .toggle .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: .45;
+    flex: none;
+  }
+  .toggle:active { transform: scale(.985); }
+  .toggle.done.deposit { background: var(--ok-weak); border-color: transparent; color: var(--ok); }
+  .toggle.done.review { background: var(--accent-weak); border-color: transparent; color: var(--accent-ink); }
+  .toggle.done .dot { opacity: 1; }
+  .toggle.pending.deposit { background: var(--wait-weak); border-color: transparent; color: var(--wait); }
+  .toggle.pending.review { background: var(--surface-2); border-color: transparent; color: var(--text-2); }
+  .toggle[disabled] { opacity: .55; }
+
+  /* ---------- states ---------- */
+  .state-box {
+    background: var(--surface);
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius);
+    padding: 28px 18px;
+    text-align: center;
+  }
+  .state-box .big { font-size: 26px; line-height: 1; margin-bottom: 9px; }
+  .state-box p { margin: 0; font-size: 13.5px; color: var(--text-2); }
+  .state-box .btn { margin-top: 14px; }
+  .spinner {
+    width: 22px; height: 22px;
+    margin: 0 auto 10px;
+    border: 2.5px solid var(--line-strong);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+  }
+
+  /* ---------- toast ---------- */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 12px);
+    z-index: 80;
+    max-width: min(440px, calc(100vw - 32px));
+    padding: 11px 16px;
+    border-radius: 12px;
+    background: #22262e;
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 500;
+    text-align: center;
+    box-shadow: 0 8px 26px rgba(0, 0, 0, .28);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .18s ease, transform .18s ease;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast.error { background: #8f2420; }
+
+  /* ---------- sheet ---------- */
+  .sheet { position: fixed; inset: 0; z-index: 70; display: flex; align-items: flex-end; justify-content: center; }
+  .sheet-backdrop { position: absolute; inset: 0; background: rgba(10, 12, 16, .5); }
+  .sheet-panel {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    max-height: 92vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--surface);
+    border-radius: 18px 18px 0 0;
+    padding: 18px 16px calc(20px + env(safe-area-inset-bottom));
+    box-shadow: 0 -8px 30px rgba(0, 0, 0, .2);
+    animation: rise .2s ease;
+  }
+  @keyframes rise { from { transform: translateY(14px); } to { transform: none; } }
+  .sheet-panel h2 { margin: 0 0 4px; font-size: 17px; }
+  .sheet-panel .lede { margin-bottom: 14px; }
+  .sheet-actions { display: flex; gap: 8px; margin-top: 14px; }
+  .sheet-actions .btn { flex: 1; }
+  .sheet-sec { margin-top: 18px; padding-top: 15px; border-top: 1px solid var(--line); }
+  .sheet-sec h3 { margin: 0 0 10px; font-size: 13px; font-weight: 700; color: var(--text-2); letter-spacing: .01em; }
+  details { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+  details details { border-top: 0; padding-top: 0; margin-top: 0; }
+  summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text-2); }
+  summary::-webkit-details-marker { display: none; }
+  details + .btn, .sheet-sec > .btn + .btn { margin-top: 8px; }
+
+  @media (min-width: 560px) {
+    .summary { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .sum-card .value { font-size: 18px; }
+    .wrap { padding-left: 20px; padding-right: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="appbar">
+  <div class="bar-inner">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">장</span>
+      <div>
+        <h1>구매내역 장부</h1>
+        <p id="headerMeta">잠김</p>
+      </div>
+    </div>
+    <div class="bar-actions">
+      <button id="themeBtn" class="icon-btn" type="button" aria-label="라이트/다크 모드 바꾸기" title="테마">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M12 3.8a8.2 8.2 0 0 1 0 16.4z" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <button id="refreshBtn" class="icon-btn" type="button" aria-label="새로고침" title="새로고침" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.4 5.7"/><path d="M20 4.5V11h-6.4"/></svg>
+      </button>
+      <button id="settingsBtn" class="icon-btn" type="button" aria-label="연결 설정" title="설정" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15.5" cy="7" r="2.1"/><circle cx="9.5" cy="12" r="2.1"/><circle cx="17.5" cy="17" r="2.1"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- 잠금 화면 -->
+  <section id="lockView" class="panel lock" aria-labelledby="lockTitle" hidden>
+    <div class="lock-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.4" r="1.2" fill="currentColor" stroke="none"/></svg>
+    </div>
+    <h2 id="lockTitle">잠겨 있어요</h2>
+    <p class="lede">비밀번호를 넣으면 장부가 열립니다.</p>
+
+    <div class="field" id="lockField">
+      <label for="lockPass">비밀번호</label>
+      <input id="lockPass" type="password" autocomplete="current-password" enterkeyhint="go" placeholder="••••" />
+      <p class="err" id="lockError" hidden>비밀번호가 맞지 않아요.</p>
+    </div>
+
+    <button id="unlockBtn" class="btn primary block" type="button">열기</button>
+    <button id="forgotBtn" class="btn linkish block" type="button">비밀번호를 잊었어요</button>
+
+    <p class="fine">토큰은 이 기기에 비밀번호로 암호화해 저장됩니다. 화면을 새로 열 때마다 다시 물어봐요.</p>
+  </section>
+
+  <!-- 연결 화면 -->
+  <section id="connectView" class="panel" aria-labelledby="connectTitle" hidden>
+    <h2 class="section-title" id="connectTitle">장부 연결</h2>
+    <p class="lede">비공개 저장소의 주문 내역을 이 브라우저에서 직접 읽고 씁니다. 토큰은 비밀번호로 암호화해 이 기기에만 저장돼요.</p>
+
+    <div class="field">
+      <label for="connectRepo">저장소</label>
+      <input id="connectRepo" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="owner/repository" />
+    </div>
+
+    <div class="field">
+      <label for="connectToken">GitHub 토큰 (fine-grained PAT)</label>
+      <div class="input-row">
+        <input id="connectToken" type="password" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="토큰을 붙여넣으세요" />
+        <button id="toggleToken" class="btn" type="button" aria-label="토큰 보기">보기</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="connectPass">잠금 비밀번호</label>
+      <input id="connectPass" type="password" autocomplete="new-password" placeholder="4자 이상" />
+      <p class="hint">이 비밀번호로 토큰을 암호화해 저장합니다. 잊으면 토큰을 다시 넣어야 해요.</p>
+    </div>
+
+    <div class="field">
+      <label for="connectPass2">잠금 비밀번호 확인</label>
+      <input id="connectPass2" type="password" autocomplete="new-password" placeholder="한 번 더" />
+    </div>
+
+    <button id="connectBtn" class="btn primary block" type="button">연결하기</button>
+
+    <ol class="steps">
+      <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">토큰 발급 페이지</a>에서 새 토큰을 만듭니다.</li>
+      <li>Repository access → <b>Only select repositories</b> → <b>haru-jangbu</b>를 선택합니다.</li>
+      <li>Permissions → Repository permissions → <b>Contents</b>를 <b>Read and write</b>로 바꾸고, 발급된 토큰을 위에 붙여넣습니다.</li>
+    </ol>
+    <p class="fine">토큰은 평문으로 저장되지 않습니다. 공용 기기에서는 연결을 해제해 주세요.</p>
+  </section>
+
+  <!-- 앱 화면 -->
+  <section id="appView" hidden>
+    <div class="summary" id="summary"></div>
+
+    <div class="filters">
+      <div class="chips" id="monthChips" role="group" aria-label="월 필터"></div>
+
+      <div class="filter-row">
+        <select id="statusFilter" aria-label="상태 필터">
+          <option value="all">상태 전체</option>
+          <option value="unpaid">입금 전</option>
+          <option value="paid">입금 완료</option>
+          <option value="review-todo">리뷰 전</option>
+          <option value="review-done">리뷰 완료</option>
+        </select>
+        <select id="vendorFilter" aria-label="거래처 필터">
+          <option value="all">거래처 전체</option>
+        </select>
+      </div>
+
+      <div class="search-row">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+        <input id="searchInput" type="search" placeholder="상품명·거래처·메모 검색" aria-label="검색" autocomplete="off" />
+      </div>
+
+      <div class="scope-row">
+        <span class="scope" id="scopeText"></span>
+        <button id="csvBtn" class="btn small" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10l4 4 4-4"/><path d="M5 19h14"/></svg>
+          CSV
+        </button>
+      </div>
+    </div>
+
+    <div class="list" id="list"></div>
+  </section>
+
+</main>
+
+<!-- 설정 시트 -->
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-backdrop" data-close="1"></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h2 id="sheetTitle">연결 설정</h2>
+    <p class="lede">바꾼 내용은 이 기기에만 저장됩니다.</p>
+
+    <div class="field">
+      <label for="sheetRepo">저장소</label>
+      <input id="sheetRepo" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" />
+    </div>
+    <div class="field">
+      <label for="sheetToken">새 토큰</label>
+      <div class="input-row">
+        <input id="sheetToken" type="password" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="바꿀 때만 붙여넣기" />
+        <button id="sheetToggleToken" class="btn" type="button" aria-label="토큰 보기">보기</button>
+      </div>
+    </div>
+
+    <div class="sheet-actions">
+      <button id="sheetClose" class="btn" type="button" data-close="1">닫기</button>
+      <button id="sheetSave" class="btn primary" type="button">저장</button>
+    </div>
+
+    <div class="sheet-sec">
+      <h3>보안</h3>
+      <button id="lockNowBtn" class="btn block" type="button">지금 잠그기</button>
+
+      <details id="changePassWrap">
+        <summary>비밀번호 변경</summary>
+        <div style="margin-top:12px">
+          <div class="field">
+            <label for="curPass">현재 비밀번호</label>
+            <input id="curPass" type="password" autocomplete="current-password" />
+          </div>
+          <div class="field">
+            <label for="newPass">새 비밀번호</label>
+            <input id="newPass" type="password" autocomplete="new-password" placeholder="4자 이상" />
+          </div>
+          <div class="field">
+            <label for="newPass2">새 비밀번호 확인</label>
+            <input id="newPass2" type="password" autocomplete="new-password" />
+          </div>
+          <button id="changePassBtn" class="btn block" type="button">비밀번호 바꾸기</button>
+        </div>
+      </details>
+
+      <button id="sheetDisconnect" class="btn danger block" type="button">연결 해제 (토큰 삭제)</button>
+    </div>
+
+    <details>
+      <summary>토큰 발급 방법</summary>
+      <ol class="steps">
+        <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">토큰 발급 페이지</a>에서 새 토큰을 만듭니다.</li>
+        <li>Repository access → <b>Only select repositories</b> → <b>haru-jangbu</b>를 선택합니다.</li>
+        <li>Permissions → Repository permissions → <b>Contents</b>를 <b>Read and write</b>로 설정합니다.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript><p style="padding:16px">이 화면은 자바스크립트가 필요합니다.</p></noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------------ *
+   * 상수
+   * ------------------------------------------------------------------ */
+  var LS_VAULT = 'haru.jangbu.vault';
+  var LS_THEME = 'haru.jangbu.theme';
+  var DEFAULT_REPO = 'falllow/haru-jangbu';
+  var FILE_PATH = 'data/orders.json';
+  var BRANCH = 'main';
+  var API = 'https://api.github.com';
+  var PBKDF2_ITER = 200000;
+  var MIN_PASS = 4;
+
+  var FIELDS = ['order_date', 'vendor', 'platform', 'item_name', 'amount', 'payment_method', 'deposit_status', 'review_status', 'review_fee', 'order_number', 'memo', 'created_at'];
+  var CSV_COLS = [
+    ['order_date', '주문일'],
+    ['vendor', '거래처'],
+    ['platform', '플랫폼'],
+    ['item_name', '상품명'],
+    ['amount', '금액'],
+    ['payment_method', '결제수단'],
+    ['deposit_status', '입금상태'],
+    ['review_status', '리뷰상태'],
+    ['review_fee', '리뷰비'],
+    ['order_number', '주문번호'],
+    ['memo', '메모'],
+    ['id', '번호']
+  ];
+
+  var state = {
+    repo: DEFAULT_REPO,
+    token: '',
+    data: null,
+    sha: null,
+    loadedAt: null,
+    key: null,       // 세션 메모리에만 있는 AES-GCM 키
+    salt: null,
+    iter: PBKDF2_ITER,
+    filters: { month: 'all', status: 'all', vendor: 'all', q: '' }
+  };
+  var pending = new Map();
+  var busyIds = new Set();
+  var saving = false;
+  var toastTimer = null;
+
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var nf = new Intl.NumberFormat('ko-KR');
+
+  /* ------------------------------------------------------------------ *
+   * 공통 유틸
+   * ------------------------------------------------------------------ */
+  function esc(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function won(n) {
+    var v = Number(n);
+    if (!isFinite(v)) v = 0;
+    return nf.format(v) + '원';
+  }
+  function pad2(n) { return String(n).padStart(2, '0'); }
+
+  function isoLocal(d) {
+    var off = -d.getTimezoneOffset();
+    var sign = off >= 0 ? '+' : '-';
+    var abs = Math.abs(off);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+      'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds()) +
+      sign + pad2(Math.floor(abs / 60)) + ':' + pad2(abs % 60);
+  }
+  function fmtDate(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || ''));
+    if (!m) return esc(s || '');
+    return m[1] + '.' + m[2] + '.' + m[3];
+  }
+  function fmtDateTime(s) {
+    var d = new Date(s);
+    if (isNaN(d.getTime())) return '';
+    return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) +
+      ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  function toast(msg, kind) {
+    var el = $('#toast');
+    el.textContent = msg;
+    el.className = 'toast show' + (kind === 'error' ? ' error' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.className = 'toast' + (kind === 'error' ? ' error' : ''); }, kind === 'error' ? 4200 : 1600);
+  }
+
+  function normalizeRepo(v) {
+    var s = String(v || '').trim();
+    s = s.replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/\/+$/, '');
+    var m = /^([\w.-]+)\/([\w.-]+)$/.exec(s);
+    return m ? m[1] + '/' + m[2] : null;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * base64 <-> UTF-8
+   * ------------------------------------------------------------------ */
+  function base64ToText(b64) {
+    var clean = String(b64 || '').replace(/\s+/g, '');
+    var bin = atob(clean);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+  function textToBase64(text) {
+    var bytes = new TextEncoder().encode(text);
+    var chunk = 0x8000;
+    var bin = '';
+    for (var i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(bin);
+  }
+  function bytesToB64(buf) {
+    var bytes = new Uint8Array(buf);
+    var bin = '';
+    var chunk = 0x8000;
+    for (var i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(bin);
+  }
+  function b64ToBytes(s) {
+    var bin = atob(String(s || ''));
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 금고(토큰 암호화) — PBKDF2 + AES-GCM
+   * ------------------------------------------------------------------ */
+  function cryptoReady() {
+    return !!(window.crypto && window.crypto.subtle && window.TextEncoder && window.TextDecoder);
+  }
+
+  function readVault() {
+    try {
+      var raw = localStorage.getItem(LS_VAULT);
+      if (!raw) return null;
+      var v = JSON.parse(raw);
+      if (!v || !v.ct || !v.salt || !v.iv) return null;
+      return v;
+    } catch (e) { return null; }
+  }
+  function writeVault(v) {
+    localStorage.setItem(LS_VAULT, JSON.stringify(v));
+  }
+  function clearVault() {
+    localStorage.removeItem(LS_VAULT);
+  }
+
+  async function deriveKey(pass, salt, iter) {
+    var base = await crypto.subtle.importKey(
+      'raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']
+    );
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: salt, iterations: iter, hash: 'SHA-256' },
+      base,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt', 'decrypt']
+    );
+  }
+
+  async function sealNew(pass, payload) {
+    var salt = crypto.getRandomValues(new Uint8Array(16));
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var key = await deriveKey(pass, salt, PBKDF2_ITER);
+    var ct = await crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv: iv },
+      key,
+      new TextEncoder().encode(JSON.stringify(payload))
+    );
+    return {
+      vault: { v: 1, iter: PBKDF2_ITER, salt: bytesToB64(salt), iv: bytesToB64(iv), ct: bytesToB64(ct), at: new Date().toISOString() },
+      key: key,
+      salt: salt,
+      iter: PBKDF2_ITER
+    };
+  }
+
+  // 이미 메모리에 있는 키로 다시 봉인 (저장소/토큰 변경 시)
+  async function sealWithKey(key, salt, iter, payload) {
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var ct = await crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv: iv },
+      key,
+      new TextEncoder().encode(JSON.stringify(payload))
+    );
+    return { v: 1, iter: iter, salt: bytesToB64(salt), iv: bytesToB64(iv), ct: bytesToB64(ct), at: new Date().toISOString() };
+  }
+
+  async function openVault(pass, vault) {
+    var v = vault || readVault();
+    if (!v) throw new Error('저장된 열쇠가 없어요.');
+    var salt = b64ToBytes(v.salt);
+    var iv = b64ToBytes(v.iv);
+    var iter = Number(v.iter) || PBKDF2_ITER;
+    var key = await deriveKey(pass, salt, iter);
+    var plain;
+    try {
+      plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, b64ToBytes(v.ct));
+    } catch (e) {
+      throw new Error('wrong-password');
+    }
+    var payload;
+    try { payload = JSON.parse(new TextDecoder().decode(plain)); } catch (e) { throw new Error('저장된 열쇠가 손상됐어요.'); }
+    return { payload: payload, key: key, salt: salt, iter: iter };
+  }
+
+  function clearSecrets() {
+    state.token = '';
+    state.data = null;
+    state.sha = null;
+    state.key = null;
+    state.salt = null;
+    state.iter = PBKDF2_ITER;
+    state.loadedAt = null;
+    pending.clear();
+    busyIds.clear();
+  }
+
+  /* ------------------------------------------------------------------ *
+   * GitHub API
+   * ------------------------------------------------------------------ */
+  function apiHeaders() {
+    return {
+      'Authorization': 'Bearer ' + state.token,
+      'Accept': 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28'
+    };
+  }
+  function contentsUrl(withRef) {
+    var parts = state.repo.split('/');
+    var url = API + '/repos/' + encodeURIComponent(parts[0]) + '/' + encodeURIComponent(parts[1]) +
+      '/contents/' + FILE_PATH.split('/').map(encodeURIComponent).join('/');
+    return url + '?ref=' + encodeURIComponent(BRANCH) + (withRef ? '&t=' + Date.now() : '');
+  }
+  function mapError(status, payload) {
+    var detail = payload && payload.message ? String(payload.message) : '';
+    if (status === 401) return '토큰이 유효하지 않아요. 새 토큰을 발급해 주세요.';
+    if (status === 403) return '접근 권한이 없어요. 토큰의 Contents 권한(Read and write)을 확인해 주세요.' + (detail ? ' (' + detail + ')' : '');
+    if (status === 404) return '저장소나 파일을 찾지 못했어요. 저장소 이름과 토큰의 저장소 선택을 확인해 주세요.';
+    if (status === 409 || status === 422) return '다른 곳에서 먼저 수정했어요. 새로 고친 뒤 다시 시도해 주세요.';
+    if (status >= 500) return 'GitHub 서버가 응답하지 않아요. 잠시 뒤 다시 시도해 주세요.';
+    return '요청을 처리하지 못했어요.' + (detail ? ' (' + detail + ')' : '');
+  }
+
+  async function readJson(res) {
+    try { return await res.json(); } catch (e) { return null; }
+  }
+
+  async function fetchOrders() {
+    var res = await fetch(contentsUrl(true), { cache: 'no-store', headers: apiHeaders() });
+    if (!res.ok) {
+      var payload = await readJson(res);
+      throw new Error(mapError(res.status, payload));
+    }
+    var json = await res.json();
+    if (Array.isArray(json)) throw new Error('파일이 아니라 폴더를 가리키고 있어요. 경로를 확인해 주세요.');
+    if (!json || typeof json.content !== 'string' || !json.content) throw new Error('파일 내용이 비어 있어요.');
+
+    var text = base64ToText(json.content);
+    var parsed;
+    try { parsed = JSON.parse(text); } catch (e) { throw new Error('orders.json 형식이 올바르지 않아요.'); }
+    if (!parsed || !Array.isArray(parsed.orders)) throw new Error('orders 배열을 찾지 못했어요.');
+
+    return { data: parsed, sha: json.sha };
+  }
+
+  async function putOrders() {
+    var body = {
+      message: '장부 상태 업데이트',
+      content: textToBase64(JSON.stringify(state.data, null, 2) + '\n'),
+      branch: BRANCH
+    };
+    if (state.sha) body.sha = state.sha;
+    return fetch(contentsUrl(false), {
+      method: 'PUT',
+      cache: 'no-store',
+      headers: Object.assign({ 'Content-Type': 'application/json' }, apiHeaders()),
+      body: JSON.stringify(body)
+    });
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 데이터
+   * ------------------------------------------------------------------ */
+  function orders() { return (state.data && Array.isArray(state.data.orders)) ? state.data.orders : []; }
+  function findOrder(id) {
+    var list = orders();
+    for (var i = 0; i < list.length; i++) if (Number(list[i].id) === Number(id)) return list[i];
+    return null;
+  }
+  function isPaid(o) { return o.deposit_status === '입금 완료'; }
+  function isReviewed(o) { return o.review_status === '리뷰 완료'; }
+
+  function recomputeTotals() {
+    if (!state.data) return;
+    var list = orders();
+    var sum = 0;
+    for (var i = 0; i < list.length; i++) sum += Number(list[i].amount) || 0;
+    state.data.total_count = list.length;
+    state.data.total_amount = sum;
+    if (!Array.isArray(state.data.fields)) state.data.fields = FIELDS.slice();
+  }
+
+  function applyPending() {
+    pending.forEach(function (ch, id) {
+      var o = findOrder(id);
+      if (o) Object.keys(ch).forEach(function (k) { o[k] = ch[k]; });
+    });
+    recomputeTotals();
+  }
+
+  function monthOf(o) {
+    var m = /^(\d{4})-(\d{2})/.exec(String(o.order_date || ''));
+    return m ? m[1] + '-' + m[2] : '';
+  }
+
+  function filtered() {
+    var f = state.filters;
+    var q = f.q.trim().toLowerCase();
+    var out = orders().filter(function (o) {
+      if (f.month !== 'all' && monthOf(o) !== f.month) return false;
+      if (f.vendor !== 'all' && (o.vendor || '') !== f.vendor) return false;
+      if (f.status === 'unpaid' && isPaid(o)) return false;
+      if (f.status === 'paid' && !isPaid(o)) return false;
+      if (f.status === 'review-todo' && isReviewed(o)) return false;
+      if (f.status === 'review-done' && !isReviewed(o)) return false;
+      if (q) {
+        var hay = [o.item_name, o.vendor, o.memo, o.platform, o.order_number].join(' ').toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+    out.sort(function (a, b) {
+      var da = String(a.order_date || ''), db = String(b.order_date || '');
+      if (da !== db) return db.localeCompare(da);
+      return Number(b.id) - Number(a.id);
+    });
+    return out;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 렌더
+   * ------------------------------------------------------------------ */
+  function renderSummary() {
+    var list = filtered();
+    var total = list.length, amount = 0, unpaidN = 0, unpaidAmt = 0, reviewN = 0, reviewFee = 0;
+    list.forEach(function (o) {
+      var a = Number(o.amount) || 0;
+      amount += a;
+      if (!isPaid(o)) { unpaidN++; unpaidAmt += a; }
+      if (!isReviewed(o)) { reviewN++; reviewFee += Number(o.review_fee) || 0; }
+    });
+
+    $('#summary').innerHTML =
+      sumCard('총 건수', nf.format(total) + '건', '표시 중인 주문') +
+      sumCard('총 결제금액', won(amount), '') +
+      sumCard('미입금', won(unpaidAmt), unpaidN + '건', 'warn') +
+      sumCard('리뷰 전', nf.format(reviewN) + '건', '예정 리뷰비 ' + won(reviewFee), 'review');
+
+    $('#scopeText').textContent = '표시 ' + nf.format(total) + '건 · 전체 ' + nf.format(orders().length) + '건';
+  }
+
+  function sumCard(label, value, sub, cls) {
+    return '<div class="sum-card ' + (cls || '') + '">' +
+      '<div class="label">' + esc(label) + '</div>' +
+      '<div class="value">' + esc(value) + '</div>' +
+      (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') +
+      '</div>';
+  }
+
+  function renderMonthChips() {
+    var counts = new Map();
+    orders().forEach(function (o) {
+      var m = monthOf(o);
+      if (!m) return;
+      counts.set(m, (counts.get(m) || 0) + 1);
+    });
+    var months = Array.from(counts.keys()).sort(function (a, b) { return b.localeCompare(a); });
+    if (state.filters.month !== 'all' && months.indexOf(state.filters.month) === -1) state.filters.month = 'all';
+
+    var html = chipHtml('all', '전체', orders().length);
+    months.forEach(function (m) {
+      html += chipHtml(m, m.slice(0, 4) + '.' + m.slice(5, 7), counts.get(m));
+    });
+    $('#monthChips').innerHTML = html;
+  }
+
+  function chipHtml(value, label, count) {
+    var on = state.filters.month === value;
+    return '<button type="button" class="chip" data-month="' + esc(value) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+      esc(label) + '<span class="n">' + count + '</span></button>';
+  }
+
+  function renderVendors() {
+    var counts = new Map();
+    orders().forEach(function (o) {
+      var v = String(o.vendor || '').trim();
+      if (!v) return;
+      counts.set(v, (counts.get(v) || 0) + 1);
+    });
+    var vendors = Array.from(counts.entries()).sort(function (a, b) {
+      if (b[1] !== a[1]) return b[1] - a[1];
+      return a[0].localeCompare(b[0], 'ko');
+    }).map(function (e) { return e[0]; });
+
+    if (state.filters.vendor !== 'all' && vendors.indexOf(state.filters.vendor) === -1) state.filters.vendor = 'all';
+
+    var html = '<option value="all">거래처 전체</option>';
+    vendors.forEach(function (v) {
+      html += '<option value="' + esc(v) + '">' + esc(v) + ' (' + counts.get(v) + ')</option>';
+    });
+    var sel = $('#vendorFilter');
+    sel.innerHTML = html;
+    sel.value = state.filters.vendor;
+  }
+
+  function statusButtons(o) {
+    var paid = isPaid(o);
+    var reviewed = isReviewed(o);
+    var busy = busyIds.has(Number(o.id)) ? ' disabled' : '';
+    return '<div class="toggles">' +
+      '<button type="button" class="toggle ' + (paid ? 'done' : 'pending') + ' deposit" data-act="deposit" data-id="' + esc(o.id) + '"' +
+        ' aria-pressed="' + (paid ? 'true' : 'false') + '" aria-label="입금 상태: ' + (paid ? '입금 완료' : '입금 전') + '. 누르면 바뀝니다."' + busy + '>' +
+        '<span class="dot" aria-hidden="true"></span>' + (paid ? '입금 완료' : '입금 전') + '</button>' +
+      '<button type="button" class="toggle ' + (reviewed ? 'done' : 'pending') + ' review" data-act="review" data-id="' + esc(o.id) + '"' +
+        ' aria-pressed="' + (reviewed ? 'true' : 'false') + '" aria-label="리뷰 상태: ' + (reviewed ? '리뷰 완료' : '리뷰 전') + '. 누르면 바뀝니다."' + busy + '>' +
+        '<span class="dot" aria-hidden="true"></span>' + (reviewed ? '리뷰 완료' : '리뷰 전') + '</button>' +
+      '</div>';
+  }
+
+  function cardHtml(o) {
+    var fee = Number(o.review_fee) || 0;
+    var meta = [];
+    if (o.payment_method) meta.push(o.payment_method);
+    if (o.buyer_name) meta.push('주문자 ' + o.buyer_name);
+    if (o.order_number) meta.push(o.order_number);
+
+    return '<article class="card" data-card="' + esc(o.id) + '">' +
+      '<div class="card-head">' +
+        '<span class="date">' + esc(fmtDate(o.order_date)) + '</span>' +
+        (o.platform ? '<span class="pill">' + esc(o.platform) + '</span>' : '') +
+        (fee > 0 ? '<span class="fee">리뷰비 ' + esc(won(fee)) + '</span>' : '') +
+        (busyIds.has(Number(o.id)) ? '<span class="saving">저장 중…</span>' : '') +
+      '</div>' +
+      '<h3 class="item">' + esc(o.item_name || '(상품명 없음)') + '</h3>' +
+      (o.vendor ? '<div class="vendor">' + esc(o.vendor) + '</div>' : '') +
+      '<div class="amount">' + esc(nf.format(Number(o.amount) || 0)) + '<span>원</span></div>' +
+      (meta.length ? '<div class="meta">' + esc(meta.join(' · ')) + '</div>' : '') +
+      (o.memo ? '<div class="memo">' + esc(o.memo) + '</div>' : '') +
+      statusButtons(o) +
+      '</article>';
+  }
+
+  function renderList() {
+    var list = filtered();
+    var box = $('#list');
+    if (!list.length) {
+      var hasAny = orders().length > 0;
+      box.innerHTML = '<div class="state-box">' +
+        '<div class="big" aria-hidden="true">' + (hasAny ? '🔎' : '📒') + '</div>' +
+        '<p>' + (hasAny ? '조건에 맞는 주문이 없어요.<br>필터를 바꿔 보세요.' : '아직 기록된 주문이 없어요.') + '</p>' +
+        (hasAny ? '<button type="button" class="btn small" id="resetFilters">필터 초기화</button>' : '') +
+        '</div>';
+      return;
+    }
+    box.innerHTML = list.map(cardHtml).join('');
+  }
+
+  function render() {
+    if (!state.data) return;
+    renderSummary();
+    renderMonthChips();
+    renderVendors();
+    $('#statusFilter').value = state.filters.status;
+    $('#searchInput').value = state.filters.q;
+    renderList();
+    updateHeaderMeta();
+  }
+
+  function updateHeaderMeta() {
+    var el = $('#headerMeta');
+    if (!state.data) { el.textContent = '잠김'; return; }
+    var when = state.data.exported_at ? fmtDateTime(state.data.exported_at) : (state.loadedAt ? fmtDateTime(state.loadedAt.toISOString()) : '');
+    el.textContent = (when ? '마지막 갱신 ' + when : '불러옴') + ' · ' + state.repo;
+  }
+
+  function setHeaderBusy(on) {
+    var b = $('#refreshBtn');
+    if (on) b.classList.add('busy'); else b.classList.remove('busy');
+  }
+
+  function showLoading() {
+    $('#summary').innerHTML = '';
+    $('#scopeText').textContent = '';
+    $('#monthChips').innerHTML = '';
+    $('#list').innerHTML = '<div class="state-box"><div class="spinner" role="status" aria-label="불러오는 중"></div><p>장부를 불러오는 중…</p></div>';
+  }
+
+  function showError(msg) {
+    $('#list').innerHTML = '<div class="state-box">' +
+      '<div class="big" aria-hidden="true">⚠️</div>' +
+      '<p>' + esc(msg) + '</p>' +
+      '<button type="button" class="btn small" id="retryBtn">다시 시도</button>' +
+      '</div>';
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 토글 저장
+   * ------------------------------------------------------------------ */
+  function toggleStatus(id, field) {
+    var o = findOrder(id);
+    if (!o) return;
+    var next;
+    if (field === 'deposit_status') next = isPaid(o) ? '입금 전' : '입금 완료';
+    else next = isReviewed(o) ? '리뷰 전' : '리뷰 완료';
+
+    o[field] = next;
+    var ch = pending.get(Number(o.id)) || {};
+    ch[field] = next;
+    pending.set(Number(o.id), ch);
+    busyIds.add(Number(o.id));
+
+    if (state.filters.status === 'all') {
+      var el = document.querySelector('[data-card="' + Number(o.id) + '"]');
+      if (el) el.outerHTML = cardHtml(o);
+      renderSummary();
+    } else {
+      render();
+    }
+    flush();
+  }
+
+  async function flush() {
+    if (saving) return;
+    saving = true;
+    setHeaderBusy(true);
+    try {
+      while (pending.size) {
+        var snapshot = new Map();
+        pending.forEach(function (ch, id) { snapshot.set(id, Object.assign({}, ch)); });
+
+        recomputeTotals();
+        state.data.exported_at = isoLocal(new Date());
+
+        var res = await putOrders();
+
+        if (res.status === 409 || res.status === 422) {
+          var fresh = await fetchOrders();
+          state.data = fresh.data;
+          state.sha = fresh.sha;
+          applyPending();
+          state.data.exported_at = isoLocal(new Date());
+          res = await putOrders();
+        }
+
+        if (!res.ok) {
+          var payload = await readJson(res);
+          throw new Error(mapError(res.status, payload));
+        }
+
+        var saved = await readJson(res);
+        if (saved && saved.content && saved.content.sha) state.sha = saved.content.sha;
+
+        snapshot.forEach(function (ch, id) {
+          var cur = pending.get(id);
+          if (!cur) return;
+          Object.keys(ch).forEach(function (k) {
+            if (cur[k] === ch[k]) delete cur[k];
+          });
+          if (!Object.keys(cur).length) {
+            pending.delete(id);
+            busyIds.delete(id);
+          }
+        });
+
+        state.loadedAt = new Date();
+        toast('저장했어요');
+      }
+    } catch (err) {
+      toast('저장하지 못했어요 — ' + err.message, 'error');
+      pending.clear();
+      busyIds.clear();
+      try {
+        var again = await fetchOrders();
+        state.data = again.data;
+        state.sha = again.sha;
+      } catch (e) { /* 오프라인이면 화면 상태를 그대로 둔다 */ }
+    } finally {
+      saving = false;
+      setHeaderBusy(false);
+      if (!pending.size) busyIds.clear();
+      if (state.data) render();
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   * CSV
+   * ------------------------------------------------------------------ */
+  function csvCell(v) {
+    var s = v == null ? '' : String(v);
+    if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function downloadCsv() {
+    var list = filtered();
+    if (!list.length) { toast('내려받을 주문이 없어요'); return; }
+    var header = CSV_COLS.map(function (c) { return c[1]; }).join(',');
+    var lines = list.map(function (o) {
+      return CSV_COLS.map(function (c) { return csvCell(o[c[0]]); }).join(',');
+    });
+    var csv = '\uFEFF' + header + '\r\n' + lines.join('\r\n') + '\r\n';
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var d = new Date();
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '구매내역장부_' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    toast(list.length + '건 내려받았어요');
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 테마
+   * ------------------------------------------------------------------ */
+  function systemDark() {
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+  function applyTheme(pref) {
+    var effective = pref === 'dark' || pref === 'light' ? pref : (systemDark() ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', effective);
+  }
+  function currentThemePref() {
+    var v = localStorage.getItem(LS_THEME);
+    return v === 'dark' || v === 'light' ? v : 'auto';
+  }
+  function toggleTheme() {
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    localStorage.setItem(LS_THEME, next);
+    applyTheme(next);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 화면 전환
+   * ------------------------------------------------------------------ */
+  function setChrome(mode) {
+    $('#refreshBtn').hidden = mode !== 'app';
+    $('#settingsBtn').hidden = mode !== 'app';
+  }
+
+  function showLock() {
+    $('#connectView').hidden = true;
+    $('#appView').hidden = true;
+    $('#lockView').hidden = false;
+    $('#summary').innerHTML = '';
+    $('#list').innerHTML = '';
+    $('#scopeText').textContent = '';
+    $('#monthChips').innerHTML = '';
+    $('#lockPass').value = '';
+    $('#lockError').hidden = true;
+    $('#lockField').classList.remove('bad', 'shake');
+    $('#headerMeta').textContent = '잠김';
+    setChrome('lock');
+  }
+
+  function showConnect() {
+    $('#lockView').hidden = true;
+    $('#appView').hidden = true;
+    $('#connectView').hidden = false;
+    $('#headerMeta').textContent = '연결되지 않음';
+    $('#connectRepo').value = state.repo || DEFAULT_REPO;
+    $('#connectToken').value = '';
+    $('#connectPass').value = '';
+    $('#connectPass2').value = '';
+    setChrome('connect');
+    setTimeout(function () { $('#connectToken').focus(); }, 60);
+  }
+
+  function showApp() {
+    $('#lockView').hidden = true;
+    $('#connectView').hidden = true;
+    $('#appView').hidden = false;
+    setChrome('app');
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 잠금 해제 / 잠그기
+   * ------------------------------------------------------------------ */
+  async function unlock() {
+    var pass = $('#lockPass').value;
+    var errEl = $('#lockError');
+    var field = $('#lockField');
+    if (!pass) {
+      errEl.textContent = '비밀번호를 넣어 주세요.';
+      errEl.hidden = false;
+      field.classList.add('bad');
+      return;
+    }
+    var btn = $('#unlockBtn');
+    btn.disabled = true;
+    btn.textContent = '여는 중…';
+    errEl.hidden = true;
+    try {
+      var opened = await openVault(pass);
+      state.token = String(opened.payload.token || '');
+      state.repo = normalizeRepo(opened.payload.repo) || DEFAULT_REPO;
+      state.key = opened.key;
+      state.salt = opened.salt;
+      state.iter = opened.iter;
+      $('#lockPass').value = '';
+      showApp();
+      showLoading();
+      try {
+        await load(true);
+      } catch (e) { /* 오류 카드가 이미 떠 있음 */ }
+    } catch (e) {
+      var msg = e.message === 'wrong-password'
+        ? '비밀번호가 맞지 않아요.'
+        : (e.message || '열지 못했어요.');
+      errEl.textContent = msg;
+      errEl.hidden = false;
+      field.classList.add('bad');
+      field.classList.remove('shake');
+      void field.offsetWidth;
+      field.classList.add('shake');
+      $('#lockPass').value = '';
+      $('#lockPass').focus();
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '열기';
+    }
+  }
+
+  function lockNow() {
+    clearSecrets();
+    closeSheet();
+    showLock();
+  }
+
+  function disconnect() {
+    clearVault();
+    clearSecrets();
+    state.repo = DEFAULT_REPO;
+    closeSheet();
+    showConnect();
+    toast('연결을 해제했어요');
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 연결
+   * ------------------------------------------------------------------ */
+  async function connect() {
+    var repo = normalizeRepo($('#connectRepo').value);
+    var token = $('#connectToken').value.trim();
+    var pass = $('#connectPass').value;
+    var pass2 = $('#connectPass2').value;
+
+    if (!cryptoReady()) { toast('이 브라우저에서는 암호화를 쓸 수 없어요. https 주소로 열어 주세요.', 'error'); return; }
+    if (!repo) { toast('저장소를 owner/repository 형식으로 적어 주세요', 'error'); return; }
+    if (!token) { toast('토큰을 붙여넣어 주세요', 'error'); return; }
+    if (pass.length < MIN_PASS) { toast('비밀번호는 ' + MIN_PASS + '자 이상으로 정해 주세요', 'error'); return; }
+    if (pass !== pass2) { toast('비밀번호 확인이 서로 달라요', 'error'); return; }
+
+    var prev = { repo: state.repo, token: state.token, data: state.data, sha: state.sha };
+    state.repo = repo;
+    state.token = token;
+
+    var btn = $('#connectBtn');
+    btn.disabled = true;
+    btn.textContent = '확인 중…';
+    try {
+      var got = await fetchOrders();
+
+      var sealed = await sealNew(pass, { token: token, repo: repo });
+      writeVault(sealed.vault);
+      state.key = sealed.key;
+      state.salt = sealed.salt;
+      state.iter = sealed.iter;
+
+      state.data = got.data;
+      state.sha = got.sha;
+      state.loadedAt = new Date();
+
+      $('#connectToken').value = '';
+      $('#connectPass').value = '';
+      $('#connectPass2').value = '';
+
+      showApp();
+      render();
+      toast('연결됐어요');
+    } catch (err) {
+      state.repo = prev.repo;
+      state.token = prev.token;
+      state.data = prev.data;
+      state.sha = prev.sha;
+      toast(err.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '연결하기';
+    }
+  }
+
+  async function load(silent) {
+    if (!state.token) { showLock(); return; }
+    setHeaderBusy(true);
+    if (!silent) showLoading();
+    try {
+      var got = await fetchOrders();
+      state.data = got.data;
+      state.sha = got.sha;
+      state.loadedAt = new Date();
+      render();
+    } catch (err) {
+      showError(err.message);
+      $('#headerMeta').textContent = '불러오지 못했어요';
+      throw err;
+    } finally {
+      setHeaderBusy(false);
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 설정 시트
+   * ------------------------------------------------------------------ */
+  function openSheet() {
+    if (!state.token) { showLock(); return; }
+    $('#sheetRepo').value = state.repo;
+    $('#sheetToken').value = '';
+    $('#curPass').value = '';
+    $('#newPass').value = '';
+    $('#newPass2').value = '';
+    $('#changePassWrap').open = false;
+    var dis = $('#sheetDisconnect');
+    dis.textContent = '연결 해제 (토큰 삭제)';
+    dis.dataset.armed = '';
+    $('#sheet').hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+  function closeSheet() {
+    $('#sheet').hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  async function saveSettings() {
+    var repo = normalizeRepo($('#sheetRepo').value);
+    var token = $('#sheetToken').value.trim();
+    if (!repo) { toast('저장소를 owner/repository 형식으로 적어 주세요', 'error'); return; }
+    if (!token && repo === state.repo) { closeSheet(); toast('변경된 내용이 없어요'); return; }
+
+    var nextToken = token || state.token;
+    if (!nextToken) { toast('토큰이 없어요. 다시 연결해 주세요.', 'error'); return; }
+
+    var prev = { repo: state.repo, token: state.token, data: state.data, sha: state.sha };
+    state.repo = repo;
+    state.token = nextToken;
+
+    var btn = $('#sheetSave');
+    btn.disabled = true;
+    btn.textContent = '확인 중…';
+    try {
+      var got = await fetchOrders();
+      if (!state.key) throw new Error('잠금 키가 없어요. 다시 열어 주세요.');
+      var vault = await sealWithKey(state.key, state.salt, state.iter, { token: nextToken, repo: repo });
+      writeVault(vault);
+
+      state.data = got.data;
+      state.sha = got.sha;
+      state.loadedAt = new Date();
+      $('#sheetToken').value = '';
+      closeSheet();
+      showApp();
+      render();
+      toast('저장했어요');
+    } catch (err) {
+      state.repo = prev.repo;
+      state.token = prev.token;
+      state.data = prev.data;
+      state.sha = prev.sha;
+      toast(err.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '저장';
+    }
+  }
+
+  async function changePassword() {
+    var cur = $('#curPass').value;
+    var np = $('#newPass').value;
+    var np2 = $('#newPass2').value;
+    if (!cur) { toast('현재 비밀번호를 넣어 주세요', 'error'); return; }
+    if (np.length < MIN_PASS) { toast('새 비밀번호는 ' + MIN_PASS + '자 이상으로 정해 주세요', 'error'); return; }
+    if (np !== np2) { toast('새 비밀번호 확인이 서로 달라요', 'error'); return; }
+
+    var btn = $('#changePassBtn');
+    btn.disabled = true;
+    btn.textContent = '바꾸는 중…';
+    try {
+      await openVault(cur);                       // 현재 비밀번호 확인
+      var sealed = await sealNew(np, { token: state.token, repo: state.repo });
+      writeVault(sealed.vault);
+      state.key = sealed.key;
+      state.salt = sealed.salt;
+      state.iter = sealed.iter;
+      $('#curPass').value = '';
+      $('#newPass').value = '';
+      $('#newPass2').value = '';
+      $('#changePassWrap').open = false;
+      toast('비밀번호를 바꿨어요');
+    } catch (e) {
+      toast(e.message === 'wrong-password' ? '현재 비밀번호가 맞지 않아요' : (e.message || '바꾸지 못했어요'), 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '비밀번호 바꾸기';
+    }
+  }
+
+  function forgotPassword() {
+    var btn = $('#forgotBtn');
+    if (btn.dataset.armed !== '1') {
+      btn.dataset.armed = '1';
+      btn.textContent = '한 번 더 누르면 저장된 열쇠를 지워요';
+      setTimeout(function () {
+        if (btn.dataset.armed === '1') { btn.dataset.armed = ''; btn.textContent = '비밀번호를 잊었어요'; }
+      }, 4000);
+      return;
+    }
+    btn.dataset.armed = '';
+    btn.textContent = '비밀번호를 잊었어요';
+    clearVault();
+    clearSecrets();
+    showConnect();
+    toast('저장된 열쇠를 지웠어요. 토큰을 다시 넣어 주세요.');
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 이벤트
+   * ------------------------------------------------------------------ */
+  function bind() {
+    $('#themeBtn').addEventListener('click', toggleTheme);
+
+    $('#refreshBtn').addEventListener('click', function () {
+      if (!state.token) { showLock(); return; }
+      load().then(function () { toast('새로 고쳤어요'); }).catch(function () {});
+    });
+
+    $('#settingsBtn').addEventListener('click', openSheet);
+
+    // 잠금 화면
+    $('#unlockBtn').addEventListener('click', unlock);
+    $('#lockPass').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); unlock(); }
+    });
+    $('#lockPass').addEventListener('input', function () {
+      $('#lockError').hidden = true;
+      $('#lockField').classList.remove('bad');
+    });
+    $('#forgotBtn').addEventListener('click', forgotPassword);
+
+    // 연결 화면
+    $('#toggleToken').addEventListener('click', function () {
+      var input = $('#connectToken');
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      this.textContent = show ? '숨기기' : '보기';
+      this.setAttribute('aria-label', show ? '토큰 숨기기' : '토큰 보기');
+    });
+    $('#connectBtn').addEventListener('click', connect);
+    $('#connectPass2').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); connect(); }
+    });
+
+    // 월 칩
+    $('#monthChips').addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-month]');
+      if (!btn) return;
+      state.filters.month = btn.getAttribute('data-month');
+      render();
+    });
+
+    $('#statusFilter').addEventListener('change', function () {
+      state.filters.status = this.value;
+      render();
+    });
+    $('#vendorFilter').addEventListener('change', function () {
+      state.filters.vendor = this.value;
+      render();
+    });
+
+    var searchTimer = null;
+    $('#searchInput').addEventListener('input', function () {
+      var v = this.value;
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(function () {
+        state.filters.q = v;
+        renderSummary();
+        renderList();
+      }, 120);
+    });
+
+    $('#csvBtn').addEventListener('click', downloadCsv);
+
+    // 카드 토글
+    $('#list').addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-act]');
+      if (btn) {
+        var id = Number(btn.getAttribute('data-id'));
+        var field = btn.getAttribute('data-act') === 'deposit' ? 'deposit_status' : 'review_status';
+        toggleStatus(id, field);
+        return;
+      }
+      if (e.target.closest('#retryBtn')) { load().catch(function () {}); return; }
+      if (e.target.closest('#resetFilters')) {
+        state.filters = { month: 'all', status: 'all', vendor: 'all', q: '' };
+        render();
+      }
+    });
+
+    // 설정 시트
+    $('#sheet').addEventListener('click', function (e) {
+      if (e.target.closest('[data-close]')) closeSheet();
+    });
+    $('#sheetClose').addEventListener('click', closeSheet);
+    $('#sheetSave').addEventListener('click', saveSettings);
+    $('#lockNowBtn').addEventListener('click', lockNow);
+    $('#changePassBtn').addEventListener('click', changePassword);
+    $('#sheetToggleToken').addEventListener('click', function () {
+      var input = $('#sheetToken');
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      this.textContent = show ? '숨기기' : '보기';
+      this.setAttribute('aria-label', show ? '토큰 숨기기' : '토큰 보기');
+    });
+    $('#sheetDisconnect').addEventListener('click', function () {
+      if (this.dataset.armed === '1') { disconnect(); return; }
+      this.dataset.armed = '1';
+      this.textContent = '한 번 더 누르면 삭제';
+      var self = this;
+      setTimeout(function () {
+        if (self.dataset.armed === '1') {
+          self.dataset.armed = '';
+          self.textContent = '연결 해제 (토큰 삭제)';
+        }
+      }, 3500);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet();
+    });
+
+    // 탭을 닫거나 다른 페이지로 갈 때 메모리에서 토큰 제거
+    window.addEventListener('pagehide', function () { clearSecrets(); });
+    window.addEventListener('pageshow', function (e) {
+      if (e.persisted && readVault() && !state.token) showLock();
+    });
+
+    // 5분 이상 앱을 떠나 있으면 다시 잠금
+    var hiddenAt = 0;
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        hiddenAt = Date.now();
+      } else if (hiddenAt && Date.now() - hiddenAt > 5 * 60 * 1000) {
+        hiddenAt = 0;
+        if (readVault()) lockNow();
+      } else {
+        hiddenAt = 0;
+      }
+    });
+
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onChange = function () { if (currentThemePref() === 'auto') applyTheme('auto'); };
+      if (mq.addEventListener) mq.addEventListener('change', onChange);
+      else if (mq.addListener) mq.addListener(onChange);
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 시작
+   * ------------------------------------------------------------------ */
+  function boot() {
+    applyTheme(currentThemePref());
+    bind();
+
+    if (readVault()) {
+      showLock();
+      setTimeout(function () { $('#lockPass').focus(); }, 120);
+    } else {
+      showConnect();
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', boot);
+})();
+</script>
+</body>
+</html>
