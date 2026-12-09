@@ -725,6 +725,8 @@
   var FILE_PATH = 'data/orders.json';
   var BRANCH = 'main';
   var API = 'https://api.github.com';
+  // 커밋 작성자: 계정 비공개(noreply) 주소로 고정해 개인 메일이 기록에 남지 않게 한다
+  var COMMIT_AUTHOR = { name: 'falllow', email: '362576743+falllow@users.noreply.github.com' };
   var PBKDF2_ITER = 200000;
   var MIN_PASS = 4;
 
@@ -992,9 +994,11 @@
 
   async function putOrders() {
     var body = {
-      message: '장부 상태 업데이트',
+      message: 'Update ledger status',
       content: textToBase64(JSON.stringify(state.data, null, 2) + '\n'),
-      branch: BRANCH
+      branch: BRANCH,
+      author: COMMIT_AUTHOR,
+      committer: COMMIT_AUTHOR
     };
     if (state.sha) body.sha = state.sha;
     return fetch(contentsUrl(false), {
